@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSL Color Picker</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      transition: background-color 180ms ease;
+      background: hsl(210 60% 50%);
+    }
+
+    .panel {
+      width: min(92vw, 420px);
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      background: color-mix(in srgb, canvas 78%, transparent);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 25px rgb(0 0 0 / 0.2);
+    }
+
+    h1 {
+      margin: 0 0 .25rem;
+      font-size: 1.15rem;
+    }
+
+    .sub {
+      margin: 0 0 1rem;
+      opacity: .8;
+      font-size: .9rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 80px 1fr 58px;
+      gap: .5rem;
+      align-items: center;
+      margin-bottom: .7rem;
+    }
+
+    input[type="range"] { width: 100%; }
+
+    input[type="number"] {
+      width: 58px;
+      padding: .35rem;
+      border-radius: 8px;
+      border: 1px solid rgb(128 128 128 / .35);
+      background: canvas;
+      color: canvastext;
+    }
+
+    .chip {
+      margin-top: .9rem;
+      border-radius: 12px;
+      border: 1px solid rgb(128 128 128 / .35);
+      padding: .65rem .8rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: .75rem;
+      background: rgb(255 255 255 / .45);
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: .35rem .55rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <section class="panel" aria-label="HSL color picker">
+    <h1>HSL Background Picker</h1>
+    <p class="sub">Set hue, saturation, and lightness to update the page background.</p>
+
+    <div class="row">
+      <label for="h">Hue</label>
+      <input id="h" type="range" min="0" max="360" value="210" />
+      <input id="hNum" type="number" min="0" max="360" value="210" />
+    </div>
+
+    <div class="row">
+      <label for="s">Saturation</label>
+      <input id="s" type="range" min="0" max="100" value="60" />
+      <input id="sNum" type="number" min="0" max="100" value="60" />
+    </div>
+
+    <div class="row">
+      <label for="l">Lightness</label>
+      <input id="l" type="range" min="0" max="100" value="50" />
+      <input id="lNum" type="number" min="0" max="100" value="50" />
+    </div>
+
+    <div class="chip">
+      <span id="value">hsl(210 60% 50%)</span>
+      <button id="copyBtn" type="button">Copy</button>
+    </div>
+  </section>
+
+  <script>
+    const ids = {
+      h: document.getElementById('h'),
+      s: document.getElementById('s'),
+      l: document.getElementById('l'),
+      hNum: document.getElementById('hNum'),
+      sNum: document.getElementById('sNum'),
+      lNum: document.getElementById('lNum'),
+      value: document.getElementById('value'),
+      copyBtn: document.getElementById('copyBtn')
+    };
+
+    const clamp = (v, min, max) => Math.min(max, Math.max(min, Number(v) || 0));
+
+    function syncPair(range, number, min, max) {
+      const val = clamp(number.value || range.value, min, max);
+      range.value = val;
+      number.value = val;
+      return val;
+    }
+
+    function updateFrom(source) {
+      if (source === 'h') syncPair(ids.h, ids.hNum, 0, 360);
+      if (source === 's') syncPair(ids.s, ids.sNum, 0, 100);
+      if (source === 'l') syncPair(ids.l, ids.lNum, 0, 100);
+
+      const h = clamp(ids.h.value, 0, 360);
+      const s = clamp(ids.s.value, 0, 100);
+      const l = clamp(ids.l.value, 0, 100);
+
+      ids.h.value = ids.hNum.value = h;
+      ids.s.value = ids.sNum.value = s;
+      ids.l.value = ids.lNum.value = l;
+
+      const hsl = `hsl(${h} ${s}% ${l}%)`;
+      document.body.style.backgroundColor = hsl;
+      ids.value.textContent = hsl;
+    }
+
+    [['h', 'input'], ['s', 'input'], ['l', 'input'], ['hNum', 'input'], ['sNum', 'input'], ['lNum', 'input']]
+      .forEach(([id, evt]) => ids[id].addEventListener(evt, () => updateFrom(id[0])));
+
+    ids.copyBtn.addEventListener('click', async () => {
+      const text = ids.value.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        ids.copyBtn.textContent = 'Copied!';
+        setTimeout(() => ids.copyBtn.textContent = 'Copy', 900);
+      } catch {
+        ids.copyBtn.textContent = 'Failed';
+        setTimeout(() => ids.copyBtn.textContent = 'Copy', 900);
+      }
+    });
+
+    updateFrom('h');
+  </script>
+</body>
+</html>
