@@ -119,17 +119,19 @@
 
     const clamp = (v, min, max) => Math.min(max, Math.max(min, Number(v) || 0));
 
-    function syncPair(range, number, min, max) {
-      const val = clamp(number.value || range.value, min, max);
+    function syncPair(source, range, number, min, max) {
+      const fromNumber = source.endsWith('Num');
+      const raw = fromNumber ? number.value : range.value;
+      const val = clamp(raw, min, max);
       range.value = val;
       number.value = val;
       return val;
     }
 
     function updateFrom(source) {
-      if (source === 'h') syncPair(ids.h, ids.hNum, 0, 360);
-      if (source === 's') syncPair(ids.s, ids.sNum, 0, 100);
-      if (source === 'l') syncPair(ids.l, ids.lNum, 0, 100);
+      if (source === 'h' || source === 'hNum') syncPair(source, ids.h, ids.hNum, 0, 360);
+      if (source === 's' || source === 'sNum') syncPair(source, ids.s, ids.sNum, 0, 100);
+      if (source === 'l' || source === 'lNum') syncPair(source, ids.l, ids.lNum, 0, 100);
 
       const h = clamp(ids.h.value, 0, 360);
       const s = clamp(ids.s.value, 0, 100);
